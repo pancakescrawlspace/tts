@@ -3,6 +3,8 @@
 The 1 Clement audiobook again, this time read by a VoxCPM2 clone of Jay Dyer's voice.
 Produced 2026-11-23.
 
+A slower version (131 instead of 160 wpm, made 2026-11-27) is `out/1clement_dyer_voxcpm2_slow.m4b`. See [1clement-slower-pace.md](1clement-slower-pace.md).
+
 **For the user's personal listening only.** Jay Dyer hasn't consented to having his voice
 cloned. The user asked for this strictly for private use (see
 [pilot-2026-11.md](pilot-2026-11.md), step 7). The audio stays in the gitignored `out/`
