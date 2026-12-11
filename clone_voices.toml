@@ -1,0 +1,16 @@
+# The voices `tools/rt_tts.py --engine voxcpm2` may speak in. Nothing else can be chosen,
+# neither with --voice nor with <voice NAME> in the text. Each voice is a clean recording
+# of 10-30 s with its exact transcript (VoxCPM2's prompt mode); paths are relative to the
+# repo root. The recordings stay in the gitignored out/.
+
+[me]
+wav = "out/pilot/me/me_nl_ref.wav"
+txt = "out/pilot/me/me_nl_ref.txt"
+about = "the user's own voice: 18.6 s of Dutch reading"
+
+[dyer]
+wav = "out/pilot/dyer/dyer_ref.wav"
+txt = "out/pilot/dyer/dyer_ref.txt"
+about = """Jay Dyer, 16.7 s of English speech. He has not consented to having his voice \
+cloned: private listening only; nothing made with it is shared or published \
+(docs/1clement-audiobook-dyer.md)"""
