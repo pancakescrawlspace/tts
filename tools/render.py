@@ -30,7 +30,8 @@ text = re.sub(r"\s*\{[^}]*\}", "", text)          # drop translator's footnote
 text = text.replace("[", "").replace("]", "")     # editorial insertions: keep words
 sections = [s.strip() for s in text.split("\n\n") if s.strip()]
 outdir.mkdir(parents=True, exist_ok=True)
-pipe = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M")
+# 'b' selects the British-English G2P for the bf_/bm_ voices, as in tts.py
+pipe = KPipeline(lang_code="b" if voice.startswith(("bf_", "bm_")) else "a", repo_id="hexgrad/Kokoro-82M")
 gap = np.zeros(int(SR * 0.25), dtype=np.float32)
 t0 = time.time()
 for i, sec in enumerate(sections):

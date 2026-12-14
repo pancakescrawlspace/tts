@@ -97,15 +97,25 @@ def valid_voice(name):
 
 
 def cached():
-    """True when the model (and Phonon's chosen voice) are already on disk."""
+    """True when the model (and Phonon's voices) are already on disk, in the snapshot that
+    offline mode reads: the one refs/main names. (A file in an older snapshot isn't found
+    offline: us_russell was in one, and switching to it failed.) For Phonon every preset
+    must be there, since <voice NAME> may switch to any of them."""
     hub = Path(os.environ.get("HF_HUB_CACHE", Path.home() / ".cache/huggingface/hub"))
-    snaps = lambda repo: list((hub / f"models--{repo.replace('/', '--')}" / "snapshots").glob("*"))
+
+    def main(repo):
+        d = hub / f"models--{repo.replace('/', '--')}"
+        try:
+            return d / "snapshots" / (d / "refs" / "main").read_text().strip()
+        except OSError:
+            return None
     if args.engine == "voxcpm2":
-        return any(list(s.glob("*.safetensors")) for s in snaps(VOXCPM2))
-    model = any((s / "model.safetensors").exists() for s in snaps(PHONON))
-    m = re.match(r"hf://gradium/phonon-voices/([^@]+)", phonon_voice(args.voice))
-    voice_file = not m or any((s / m.group(1)).exists() for s in snaps("gradium/phonon-voices"))
-    return model and voice_file
+        s = main(VOXCPM2)
+        return bool(s and list(s.glob("*.safetensors")))
+    s, v = main(PHONON), main("gradium/phonon-voices")
+    files = [re.match(r"hf://gradium/phonon-voices/([^@]+)", phonon_voice(n)) for n in [args.voice, *PRESETS]]
+    return bool(s and (s / "model.safetensors").exists()) and \
+        all(not m or (v and (v / m.group(1)).exists()) for m in files)
 
 
 # Like tts.py: once everything is cached, stay off the network. Otherwise the Hub
@@ -115,7 +125,7 @@ if cached():
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
 else:
-    log("first run: downloading the model and voice")
+    log("not everything is on disk yet: the Hub is asked for the model and voices")
 
 
 class Sentences:
@@ -223,6 +233,9 @@ def synthesise():
         try:
             say(text, name, on_audio)
         except Interrupted:
+            continue
+        except Exception as e:    # e.g. a voice that can't be loaded: skip the sentence, keep going
+            log(f"could not speak #{sid} ({name}): {type(e).__name__}: {e}")
             continue
         if PAUSE:
             audio_q.put((sid, ep, np.zeros((int(SR[0] * PAUSE), 1), dtype=np.float32)))

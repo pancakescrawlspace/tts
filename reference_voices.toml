@@ -1,0 +1,70 @@
+# Reference voices for the cloning engines in the web interface (webui.py): VoxCPM2,
+# OmniVoice, Audio8, Drama 3 and XTTS-v2. Each is a clean recording of 10-30 s plus its
+# exact transcript; paths are relative to the repo root (the recordings stay in the
+# gitignored out/).
+#
+#   name     shown in the page
+#   lang     language of the recording (en, nl, ...)
+#   about    where it comes from
+#   private  true for a real person who hasn't consented to the clone: private listening
+#            only, never shared or published (docs/1clement-audiobook-dyer.md)
+#   engines  if given, the only engines that may use this voice. Real people without
+#            consent: VoxCPM2 only (Apache 2.0); Drama 3's licence forbids it.
+#
+# The web interface appends voices you add there (upload, recording, design, slowing).
+# clone_voices.toml is a separate list: the voices tools/rt_tts.py may speak in.
+
+[me]
+name = "Me (Dutch reading)"
+wav = "out/pilot/me/me_nl_ref.wav"
+txt = "out/pilot/me/me_nl_ref.txt"
+lang = "nl"
+about = "your own voice, 18.6 s of Dutch reading; clones speak English with it too"
+
+[british_elder]
+name = "British elder (designed)"
+wav = "out/1clement_british_elder/ref.wav"
+txt = "out/1clement_british_elder/ref.txt"
+lang = "en"
+about = "designed by VoxCPM2 from a description, seed 0; may be published (docs/1clement-audiobook-british-elder.md)"
+
+[british_elder_slow]
+name = "British elder, slowed 0.80"
+wav = "out/1clement_british_elder_slow/ref080.wav"
+txt = "out/1clement_british_elder_slow/ref.txt"
+lang = "en"
+about = "the British elder reference slowed with sox tempo -s 0.80: about 127 wpm (docs/1clement-slower-pace.md)"
+
+[am_onyx]
+name = "Kokoro am_onyx (as a reference)"
+wav = "out/pilot/ref/ref_onyx.wav"
+txt = "out/pilot/ref/ref.txt"
+lang = "en"
+about = "Kokoro am_onyx reading the opening of 1 Clement ch. 20, the pilot's common reference (docs/pilot-2026-11.md)"
+
+[dyer]
+name = "Jay Dyer"
+wav = "out/pilot/dyer/dyer_ref.wav"
+txt = "out/pilot/dyer/dyer_ref.txt"
+lang = "en"
+about = "16.7 s of English speech. Not consented: private listening only"
+private = true
+engines = ["voxcpm2"]
+
+[dyer_slow]
+name = "Jay Dyer, slowed 0.80"
+wav = "out/1clement_dyer_slow/ref080.wav"
+txt = "out/1clement_dyer_slow/ref.txt"
+lang = "en"
+about = "the Dyer reference slowed with sox tempo -s 0.80: about 131 wpm. Private listening only"
+private = true
+engines = ["voxcpm2"]
+
+[dillon]
+name = "Tim Dillon"
+wav = "out/pilot/dillon/dillon_ref.wav"
+txt = "out/pilot/dillon/dillon_ref.txt"
+lang = "en"
+about = "Not consented: private listening only (docs/1clement-audiobook-dillon.md)"
+private = true
+engines = ["voxcpm2"]

@@ -55,6 +55,20 @@ cat notes.md | ./tts.py                         # or pipe it in
 
 WAVs land in `out/`. Playback uses macOS `afplay`.
 
+## Web interface
+
+```bash
+./webui.py --open          # http://127.0.0.1:8770
+```
+
+One page for everything in this repo: every engine (Piper, Kokoro, Phonon, Voxtral,
+VoxCPM2, OmniVoice, Audio8, Drama 3, XTTS-v2) with its voices and options, audiobooks
+(chunked or as a speech text with exact pauses, M4B/MP3/MP4, the checks), reference voices
+(upload, record, design with VoxCPM2, slow down), live text-to-speech, and a library of
+everything in `out/`. It runs the scripts below as subprocesses, one job at a time, and
+shows each job's commands. It listens on 127.0.0.1 only. Details:
+[docs/webui.md](docs/webui.md).
+
 ## Coqui XTTS-v2 (voice cloning)
 
 The XTTS-v2 **weights** are under the [Coqui Public Model License](https://coqui.ai/cpml)

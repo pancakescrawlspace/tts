@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text to speech</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Text to speech</div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="speak" aria-selected="true">Speak</button>
+    <button role="tab" data-tab="book">Audiobook</button>
+    <button role="tab" data-tab="voices">Voices</button>
+    <button role="tab" data-tab="live">Live</button>
+    <button role="tab" data-tab="library">Library</button>
+  </nav>
+  <div id="queue-status" class="queue-status" aria-live="polite"></div>
+</header>
+
+<main class="layout">
+  <section class="work">
+    <div id="tab-speak" class="tab" role="tabpanel"></div>
+    <div id="tab-book" class="tab" role="tabpanel" hidden></div>
+    <div id="tab-voices" class="tab" role="tabpanel" hidden></div>
+    <div id="tab-live" class="tab" role="tabpanel" hidden></div>
+    <div id="tab-library" class="tab" role="tabpanel" hidden></div>
+  </section>
+  <aside class="jobs">
+    <div class="jobs-head">
+      <h2>Jobs</h2>
+      <label class="inline small"><input type="checkbox" id="jobs-active-only"> active only</label>
+    </div>
+    <div id="jobs"></div>
+  </aside>
+</main>
+
+<div id="toasts" aria-live="assertive"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
