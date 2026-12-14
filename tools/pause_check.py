@@ -18,9 +18,14 @@ How:
    is measured only when both were recognised.
 2. Pauses: runs of 10 ms frames more than 40 dB below the section's loudest frame,
    at least 0.1 s long (shorter gaps are stop consonants and joins between words).
-   Each run is given to the word boundary whose gap (from the word times, widened by
-   0.25 s) contains its middle, the nearest if several do. Runs that fit no boundary
-   are reported as silences inside words.
+   Each run is given to the boundary after the last recognised word that starts before
+   the run's middle. Only start times are used: Parakeet's word end times run on
+   through the silence after a word ("therefrom." 32.76-34.36 s over a silence at
+   33.37-34.55 s), so the first version, which looked for each pause between one
+   word's end and the next one's start, put almost every long pause "inside a word".
+   Starts are off by up to about 0.2 s ("For" at 34.36 s), much less than half a
+   pause. A run is reported as a silence inside words (or where the recogniser lost
+   words) when the two words around it aren't consecutive words of the text.
 3. Each boundary gets one type, the first that applies: heading, sentence end
    (. ? !), quotation end (mid-sentence), semicolon, colon before a quotation,
    other colon, dash, comma, bracket, none. "cut" marks boundaries where the text
@@ -35,7 +40,7 @@ words. Per-boundary data: DIR/pauses.json.
 
 usage: .venv-mlx/bin/python tools/pause_check.py MARKED TEXT DIR [TEXT DIR ...] [--cpu] [--list 12]
 """
-import difflib, json, re, sys, warnings
+import bisect, difflib, json, re, sys, warnings
 from pathlib import Path
 
 warnings.filterwarnings("ignore")
@@ -232,24 +237,23 @@ for text_path, d in runs_in:
         runs, span = silences(a, sr)
         span_total += span
         pause_total += sum(e - s for s, e in runs if e - s >= 0.2)
-        bounds = []
+        after = {}
+        starts = [h[1] for h in heard]
         for k in range(len(ws) - 1):
             q_end = q_of.get(k) is not None and qs[q_of[k]][2]
             q_start_next = q_of.get(k + 1) is not None and qs[q_of[k + 1]][1]
             rec = {"section": i, "type": btype(ws[k], ws[k + 1], q_end, q_start_next), "cut": ws[k][3],
                    "context": " ".join(w[1] for w in ws[max(0, k - 3):k + 1]) + " | " +
                               " ".join(w[1] for w in ws[k + 1:k + 4]), "pause": None}
-            if k in t_of and k + 1 in t_of:
-                rec["time"] = round(heard[t_of[k]][2], 2)
+            if k in t_of and k + 1 in t_of and t_of[k + 1] == t_of[k] + 1:
+                rec["time"] = round(heard[t_of[k + 1]][1], 2)
                 rec["pause"] = 0.0
-                bounds.append((heard[t_of[k]][2], heard[t_of[k + 1]][1], rec))
+                after[t_of[k]] = rec                  # heard word -> boundary after it
             records.append(rec)
         for s, e in runs:
-            mid = (s + e) / 2
-            fits = [b for b in bounds if b[0] - 0.25 <= mid <= b[1] + 0.25]
-            if fits:
-                b = min(fits, key=lambda b: abs((b[0] + b[1]) / 2 - mid))
-                b[2]["pause"] = round(b[2]["pause"] + e - s, 2)
+            j = bisect.bisect_right(starts, (s + e) / 2) - 1      # last word starting before
+            if j in after:
+                after[j]["pause"] = round(after[j]["pause"] + e - s, 2)
             else:
                 inside.append((i, round(s, 2), round(e - s, 2)))
     (d / "pauses.json").write_text(json.dumps(records, indent=0) + "\n")

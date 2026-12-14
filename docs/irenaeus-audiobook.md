@@ -368,8 +368,9 @@ But they that worship not the God that is, these are the ungodly.	sentence
   Tokens that start with a space start a new word. The words are aligned with the text, and
   cached per section.
 - **Pauses** are runs of 10 ms frames more than 40 dB below the section's loudest frame,
-  0.1 s or longer. Each goes to the word boundary whose gap, widened by 0.25 s, contains its
-  middle.
+  0.1 s or longer. Each goes to the boundary after the last word that starts before the
+  run's middle. (Changed after the first real run: see section 9. The first version gave
+  each run to the gap between one word's end and the next one's start, widened by 0.25 s.)
 - **Boundary types:** heading, sentence end, quotation end (mid-sentence), semicolon, colon
   before a quotation, other colon, dash, comma, bracket, none. Each is reported with or
   without a cut. The tool reads quotations from the marked text, so the current pipeline and
@@ -378,9 +379,10 @@ But they that worship not the God that is, these are the ungodly.	sentence
   and 90th percentile length. Also listed: pauses of 0.25 s or more with no punctuation
   (misplaced), sentence and quotation ends under 0.15 s (missing), and silences inside words.
   With several runs, a comparison table follows.
-- **Not yet run on real speech.** The GPU is busy, and a text-to-video benchmark was running
-  (`/usr/bin/time -l` on Wan 2.2 generations), so no recogniser was run, not even on the CPU
-  (`--cpu`). The ASR step is written against `mlx_audio`'s source code.
+- **Not yet run on real speech** when this was written: the GPU was busy with a text-to-video
+  benchmark (`/usr/bin/time -l` on Wan 2.2 generations), so no recogniser was run, not even
+  on the CPU (`--cpu`). The ASR step was written against `mlx_audio`'s source code. It worked
+  on the first real run, but the pause assignment didn't (section 9).
 
 ### Tests without a model
 
@@ -445,3 +447,93 @@ C="Narrated by a synthetic voice, designed with VoxCPM2 (Apache 2.0). Translatio
 ffmpeg -i $B/joined.wav -i $B/chapters.txt -map 0:a -map_metadata 1 -map_chapters 1 -metadata comment="$C" \
   -ac 1 -c:a aac_at -b:a 64k -movflags +faststart out/irenaeus_british_elder_voxcpm2_slow.m4b
 ```
+
+## 9. The audiobook (2026-12-14, GPU free)
+
+**Voices, the user's choice:** the British elder with its reference slowed to 0.80 (may be
+published), and Jay Dyer at his normal pace (reference `out/pilot/dyer/dyer_ref.wav`,
+unslowed). **The Dyer book is for private listening only**: it stays in `out/`, and is never
+shared or published ([1clement-audiobook-dyer.md](1clement-audiobook-dyer.md)).
+
+**First the A/B test** (section 8): `tools/irenaeus_speech_test.sh`, 17:09 to 17:35 (26 minutes),
+at normal priority (nice 0; see [webui.md](webui.md) on zsh's `BG_NICE`). Log:
+`out/irenaeus/test/run.log`. VoxCPM2 ran at 1.7 to 2.1x realtime, peak 11.7 to 12.0 GB.
+
+### Words (`pilot_check.py`, `out/irenaeus/test/check_*.txt`)
+
+| Variant | Minutes | WER | Misheard line openings | Similarity to the voice | wpm (median) |
+|---|---|---|---|---|---|
+| current (`pilot_render.py`, chunks of 300) | 15.3 | 0.89% | 2 of 15 | 0.832 | 131 |
+| speech300 | 15.5 | 0.64% | 0 of 26 | 0.838 | 128 |
+| **speech500** | 15.3 | **0.59%** | 0 of 15 | 0.833 | 128 |
+| semicolon (300, clause colons → ;) | 15.5 | 0.59% | 0 of 26 | 0.837 | 128 |
+| stop (300, clause colons → .) | 15.8 | 0.64% | 0 of 19 | 0.837 | 126 |
+
+The current pipeline's two misheard chunk openings: "when man forgat God" (heard as "man forgot
+God") and "and those who were" in c. 27 (heard as "of Jephunneh and"). No run had repeated
+words (runs3 0) or clipping.
+
+### Pauses (`pause_check.py`, `out/irenaeus/test/pauses.txt`)
+
+**The first run's pause table was wrong** (kept as `pauses_v1_wrong.txt`): sentence ends in
+the speech texts measured 0.00 s, where the assembler had put 0.7 s of silence plus the
+margins. The cause was Parakeet's word end times. They run on through the silence after
+a word ("therefrom." 32.76 to 34.36 s, over a silence from 33.37 to 34.55 s), so the gap
+between one word's end and the next one's start, which the tool used, was empty, and the
+pause counted as "inside a word". Start times are right to within about 0.2 s ("For" at
+34.36 s for a silence ending at 34.55 s): on these renders, 99 to 100% of the silences end
+within 0.35 s of a recognised word start, median 0.01 s. `pause_check.py` now gives each
+silence to the boundary after the last word that starts before the silence's middle. The
+word times are cached, so the rerun needed no recogniser. Now each speech-text run returns
+the pauses the assembler built in (sentence end 0.84 s = 0.7 s + 2 × 0.05 s margins plus the
+voice's own tail; quotation end 0.63 s; heading 1.04 s).
+
+Median pause in seconds (count) per boundary, corrected:
+
+| Boundary | current | current_x2 | speech300 | speech300_x2 | **speech500** | semicolon | stop |
+|---|---|---|---|---|---|---|---|
+| heading | 0.95 (6) | 1.52 (6) | 1.04 (6) | 1.05 (6) | 1.05 (6) | 1.04 (6) | 1.04 (6) |
+| sentence end, inside a chunk | 0.54 (18) | 1.09 (18) | – | – | – | – | – |
+| sentence end, cut | 0.67 (23) | 1.33 (23) | 0.84 (41) | 0.84 (41) | 0.85 (41) | 0.85 (41) | 0.85 (59) |
+| quotation end, not cut | 0.37 (11) | 0.71 (11) | – | – | – | – | 0.36 (1) |
+| quotation end, cut | – | – | 0.63 (11) | 0.63 (11) | 0.63 (11) | 0.63 (11) | 0.64 (10) |
+| semicolon | 0.23 (18) | 0.44 (18) | 0.36 (18) | 0.69 (18) | 0.38 (24) | 0.38 (32) | 0.38 (19) |
+| semicolon, cut | 0.71 (6) | 1.37 (6) | 0.50 (8) | 0.50 (8) | 0.55 (2) | 0.51 (12) | 0.52 (7) |
+| colon before a quotation | 0.39 (7) | 0.79 (7) | 0.43 (7) | 0.80 (7) | 0.40 (7) | 0.43 (7) | 0.48 (8) |
+| other colon | 0.34 (11) | 0.57 (11) | 0.40 (14) | 0.77 (14) | 0.36 (17) | – | – |
+| comma | 0.29 (130) | 0.50 (130) | 0.34 (133) | 0.60 (133) | 0.30 (135) | 0.33 (133) | 0.35 (133) |
+| bracket | 0.14 (11) | 0.28 (11) | – | – | – | – | – |
+| no punctuation | 0.00 (1761) | 0.00 (1761) | 0.00 (1772) | 0.00 (1772) | 0.00 (1772) | 0.00 (1772) | 0.00 (1772) |
+
+| | current | current_x2 | speech300 | speech300_x2 | speech500 | semicolon | stop |
+|---|---|---|---|---|---|---|---|
+| Overall pace (wpm) | 132 | 119 | 131 | 121 | 133 | 131 | 128 |
+| Pauses of 0.25 s+ with no punctuation | 58 | 87 | 68 | 99 | 60 | 64 | 76 |
+| Sentence or quotation ends under 0.15 s | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
+
+- **The speech text does what it was built for.** Every sentence end gets 0.85 s, and every
+  quotation that ends mid-sentence gets 0.63 s. In the current pipeline, sentence ends inside
+  a chunk get the voice's own 0.54 s, and the 11 mid-sentence quotation ends get 0.37 s, the
+  same as a comma.
+- **The pauses with no punctuation are the voice's own phrasing**, 0.3 to 0.4 s, at phrase
+  breaks: "twelve who were sent | cast the whole", "And hath not sat | in the seat". There
+  are about as many in every variant (58 to 76), and more after `--stretch 2.0`, which
+  doubles them too.
+- **Silences "inside words"** (3 to 13 per run) are where the recogniser's words don't match
+  the text: the heading numbers ("Chapter 27" heard as "twenty seven") and the Hebrew line in
+  c. 43, heard as "Barasith Bara Elohin Basan Benwam Samentharis", read word by word as
+  printed.
+- **The colon variants aren't needed:** clause colons already get 0.36 s in speech500, a
+  little less than a semicolon (0.38 s).
+
+### Decision: speech500
+
+How the speech500 text is made, step by step: [irenaeus-speech500.md](irenaeus-speech500.md).
+
+Lowest word error rate (0.59%, with semicolon), no misheard line openings, all sentence and
+quotation ends with their exact pause, the fewest unpunctuated pauses of the speech variants,
+and the fewest model calls (608 lines plus 100 headings for the book). At 500 characters only
+11 of the 66 cuts inside sentences fall at `;` or `:` (at 300: 72 of 134), so long sentences
+keep their intonation. The pace, 133 wpm overall with the slowed British elder, is on the
+130 wpm target, so the pauses aren't stretched. The gaps can still be changed by ear: that is
+a re-assembly in seconds, without the GPU.

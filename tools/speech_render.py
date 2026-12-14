@@ -109,6 +109,5 @@ for n, (k, text) in enumerate(todo.items(), 1):
            "peak_gb": None if args.dry_run else round(mx.get_peak_memory() / 1e9, 2)}
     log.write(json.dumps(rec) + "\n"); log.flush()
     done_audio += rec["audio_s"]; done_wall += wall
-    if n % 20 == 0 or n == len(todo):
-        print(f"[{n}/{len(todo)}] {done_audio / 60:.1f} min audio in {done_wall / 60:.1f} min "
-              f"({done_audio / max(done_wall, 1e-9):.2f}x realtime)", flush=True)
+    print(f"[{n}/{len(todo)}] {rec['audio_s']:5.1f}s in {wall:5.1f}s; so far {done_audio / 60:.1f} min audio "
+          f"in {done_wall / 60:.1f} min ({done_audio / max(done_wall, 1e-9):.2f}x realtime) {k[:8]}", flush=True)
