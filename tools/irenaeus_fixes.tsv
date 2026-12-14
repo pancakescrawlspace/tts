@@ -1,0 +1,17 @@
+# Fixes to the merged transcription (irenaeus_compare.py --merge), applied by
+# irenaeus_prepare.py. Each "old" must occur exactly once in its chapter.
+# Columns, tab-separated: chapter, old, new, reason. "scan p. N" = the 1920 printing.
+2	its. beauty	its beauty	stray full stop in Pearse; scan p. 70 and CCEL have none
+17	she bare Abel, Now	she bare Abel. Now	scan
+41	John the Baptist) who	John the Baptist, who	scan
+43	before he became man: Because	before he became man. Because	scan
+43	and the Word was God, The same	and the Word was God. The same	scan
+48	on the earth? He shall	on the earth. He shall	scan
+59	shall fill him? Not according	shall fill him. Not according	scan p. 122
+71	the Lord .passed by	the Lord passed by	stray full stop in Pearse
+75	rejoice over him, Thou hast	rejoice over him. Thou hast	scan
+79	indication of the cross, And	indication of the cross. And	scan p. 136
+83	in (his] sanctuary	in (his) sanctuary	bracket misread in Pearse
+96	as though (he offered] swine's	as though (he offered) swine's	bracket misread in Pearse
+97	four-footed beasts:he that	four-footed beasts: he that	missing space in Pearse
+97	from among men, and (yet) there is a separation and division among mankind; and wheresoever	from among men, and (yet) wheresoever	Robinson's Additional Note (p. 151): the opening words of c. 97 belong to c. 96, and the next sentence then reads "He is separated and withdrawn from among men, and (yet) wheresoever". Pearse moved the words but kept the old sentence too

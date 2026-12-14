@@ -1,0 +1,6 @@
+# Book-specific changes for speech (speech_prep.py --rules), applied before its general rules.
+# They apply to the marked text, so "old" includes the quotation marks « » where there are any.
+# Columns, tab-separated: section heading ("Chapter N" or "Title"), old, new, reason.
+Chapter 26	written with the finger of God» (now the finger of God is that which is stretched forth from the Father in the Holy Spirit); and	written with the finger of God,» now the finger of God is that which is stretched forth from the Father in the Holy Spirit; and	a real aside, not a translator's insertion: commas instead of brackets
+Chapter 97	concerning her «(i. e. wisdom): Who	concerning her, that is, wisdom: «Who	read the abbreviation out, as an aside; the quotation starts after it (Robinson prints "i. e." in italics)
+Chapter 95	any more—I mean, to the first	any more, I mean, to the first	an aside: a comma reads better than the semicolon a single dash would get

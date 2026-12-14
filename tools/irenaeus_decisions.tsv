@@ -1,0 +1,17 @@
+# Settles the differences between the Pearse (A) and CCEL (B) transcriptions that the
+# OCR vote in irenaeus_compare.py can't settle, or settles wrongly. Checked against the
+# 1920 printing (archive.org stirenusdemons00irenuoft). Columns, tab-separated:
+# chapter, A's reading as in the comparison table, choice: A, B, or the text to use.
+8	impenitent	A
+20	phoenicia	A
+40	godcalling	B
+40	judaea	A
+41	fleshhis	B
+46	thy	B
+58	judaea	A
+59	honourby	honour. By
+64	judaea	A
+72	if	B
+96	neighbour s	neighbour's
+96	by the invocation of the name of jesus christ crucified under pontius pilate	A
+97	he is separated and withdrawn from among men and yet	A

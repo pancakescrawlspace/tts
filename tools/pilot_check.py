@@ -38,13 +38,16 @@ Numbers are only spelled out in English, so for other languages keep digits
 out of the text.
 
 --chunk-starts (for VoxCPM2 runs): also checks every chunk that starts
-mid-sentence (see textchunks.py), and lists those whose first words both
+mid-sentence (see textchunks.py; in a speech file, every line after a line that
+ends mid-sentence, see speechfile.py), and lists those whose first words both
 recognisers mishear. That's where a cloned voice garbled or prefixed the
 opening ("Dot who, with lowliness"): one wrong word, too small for the
 3-word rule, but audible.
 
 usage: .venv-mlx/bin/python tools/pilot_check.py [--asr both|parakeet|whisper] [--lang nl]
            [--chunk-starts] TEXT REF_WAV DIR [DIR ...]
+TEXT is a reading text (as pilot_render.py and render.py read) or a speech file
+(speechfile.py, rendered with speech_render.py and speech_assemble.py).
 """
 import difflib, json, re, sys, warnings
 from pathlib import Path
@@ -61,8 +64,14 @@ while argv[:1] and argv[0] in opts:
     opts[argv[0]], argv = argv[1], argv[2:]
 asr, lang = opts["--asr"], opts["--lang"]
 text_path, ref_wav, dirs = Path(argv[0]), argv[1], [Path(d) for d in argv[2:]]
-text = re.sub(r"\s*\{[^}]*\}", "", text_path.read_text()).replace("[", "").replace("]", "")
-secs = [s.strip() for s in text.split("\n\n") if s.strip()]
+import speechfile
+speech = speechfile.is_speech(text_path)              # a speech file: one model call per line
+if speech:
+    speech_secs = speechfile.read(text_path)
+    secs = ["\n".join(t for t, _ in sec) for sec in speech_secs]
+else:
+    text = re.sub(r"\s*\{[^}]*\}", "", text_path.read_text()).replace("[", "").replace("]", "")
+    secs = [s.strip() for s in text.split("\n\n") if s.strip()]
 
 ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
 TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
@@ -191,11 +200,17 @@ for d in dirs:
                 seen.append((s, t))
                 runs.append((i, op, " ".join(ref[s:t]), " / ".join([said] + [x[3] for x in hit])))
         if chunk_starts:                        # openings of chunks cut mid-sentence
-            from textchunks import chunks
-            lines = sec.split("\n")
-            pos = len(words(lines[0])) if len(lines) > 1 else 0
-            for c in chunks(lines[-1]):
-                if c[:1].islower():
+            if speech:                          # lines after a mid-sentence cut (capitalised)
+                units = [(t, k > 0 and speech_secs[i][k - 1][1] in speechfile.MID)
+                         for k, (t, _) in enumerate(speech_secs[i])]
+                pos = 0
+            else:
+                from textchunks import chunks
+                lines = sec.split("\n")
+                pos = len(words(lines[0])) if len(lines) > 1 else 0
+                units = [(c, c[:1].islower()) for c in chunks(lines[-1])]
+            for c, mid in units:
+                if mid:
                     heard = []
                     for h in hyps.values():
                         sm = difflib.SequenceMatcher(None, ref, h, autojunk=False)
@@ -228,7 +243,8 @@ for d in dirs:
     c = E.mean(axis=0); c /= np.linalg.norm(c)
     sim_ref, sim_self = E @ e_ref, E @ c
     t = [json.loads(x) for x in (d / "timings.jsonl").read_text().splitlines()] if (d / "timings.jsonl").exists() else []
-    speed = sum(x["audio_s"] for x in t) / sum(x["wall_s"] for x in t) if t else None
+    wall = sum(x["wall_s"] for x in t)
+    speed = sum(x["audio_s"] for x in t) / wall if wall else None
     row = {"dir": d.name, "minutes": round(dur / 60, 1), "speed_x": round(speed, 2) if speed else None,
            "peak_gb": max((x["peak_gb"] for x in t if x["peak_gb"] is not None), default=None),
            "wer_pct": round(100 * errs / nref, 2), "runs3": len(runs),
