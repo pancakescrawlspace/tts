@@ -5,7 +5,9 @@ DIR holds the section WAVs from pilot_render.py or render.py. Each DIR gets:
 
 1. Speed: audio seconds per wall-clock second, from DIR/timings.jsonl when present.
 2. Words: each WAV is transcribed by two different recognisers (cached in
-   DIR/asr_parakeet/ and DIR/asr_whisper/) and each transcript is aligned with
+   DIR/asr_parakeet/ and DIR/asr_whisper/, with NNN.src holding a fingerprint
+   of the audio: a section whose audio changed, such as after a line was
+   rendered again, is transcribed again) and each transcript is aligned with
    the cleaned source text. Reported:
    - WER: per section the lower of the two, so an upper bound on the TTS's errors.
    - Errors: runs of 3+ words that differ from the source.
@@ -49,7 +51,7 @@ usage: .venv-mlx/bin/python tools/pilot_check.py [--asr both|parakeet|whisper] [
 TEXT is a reading text (as pilot_render.py and render.py read) or a speech file
 (speechfile.py, rendered with speech_render.py and speech_assemble.py).
 """
-import difflib, json, re, sys, warnings
+import difflib, hashlib, json, re, sys, warnings
 from pathlib import Path
 
 warnings.filterwarnings("ignore")
@@ -175,11 +177,14 @@ for d in dirs:
         a, sr = sf.read(f, dtype="float32")
         dur += len(a) / sr
         ref, hyps = words(sec), {}
+        sig = hashlib.sha1(np.ascontiguousarray(a).tobytes()).hexdigest()[:16]
         for e in ENGINES:
             cache = d / f"asr_{e}" / f"{i:03d}.txt"
-            if not cache.exists():
+            src = cache.with_suffix(".src")                  # fingerprint of the audio it was made from
+            if not (cache.exists() and src.exists() and src.read_text().strip() == sig):
                 cache.parent.mkdir(exist_ok=True)
                 cache.write_text(transcribe(e, to16k(a, sr)) + "\n")
+                src.write_text(sig + "\n")
             hyps[e] = words(cache.read_text())
         errs += min(wer(ref, h) for h in hyps.values()); nref += len(ref)
         big = {e: diffs(ref, h, 3) for e, h in hyps.items()}

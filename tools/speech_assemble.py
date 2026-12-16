@@ -10,7 +10,7 @@ pause_stretch.py does for whole sections (pauses of 0.15 s or more, at most 1.5 
 without touching the silences between lines.
 
 Defaults (starting points, to be tuned by ear and with pause_check.py):
-  heading 0.9, sentence 0.7, quote 0.5, clause 0.35, comma 0.2, word 0.1, end 0.5
+  heading 0.9, sentence 0.7, paragraph 1.2, quote 0.5, clause 0.35, comma 0.2, word 0.1, end 0.5
 (The last line's silence plus join.py's 1 s separate sections, as with pilot_render.py.)
 
 Writes OUTDIR/NNN.wav (16-bit), OUTDIR/NNN.lines.json (per line: text, class,
@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import speechfile
 from pause_stretch import stretch
 
-GAPS = {"heading": 0.9, "sentence": 0.7, "quote": 0.5, "clause": 0.35, "comma": 0.2, "word": 0.1, "end": 0.5}
+GAPS = {"heading": 0.9, "sentence": 0.7, "paragraph": 1.2, "quote": 0.5, "clause": 0.35, "comma": 0.2, "word": 0.1, "end": 0.5}
 ap = argparse.ArgumentParser()
 ap.add_argument("speech", type=Path)
 ap.add_argument("cache", type=Path)

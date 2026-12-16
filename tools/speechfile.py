@@ -6,8 +6,9 @@ speech_assemble.py; pilot_check.py and pause_check.py read them too.
 Layout: sections separated by blank lines, as in the reading texts. Each line is
 TEXT<TAB>CLASS, where CLASS names the pause that follows the line:
 
-  heading   after a chapter heading ("Chapter 12.")
+  heading   after a heading ("Chapter 12.", "Preface."; see HEADING)
   sentence  at the end of a sentence
+  paragraph at the end of a paragraph (a line of the reading text) that isn't the last
   quote     where a quotation ends in the middle of a sentence
   clause    at a ; or : in the middle of a sentence
   comma     at a comma in the middle of a sentence
@@ -17,11 +18,23 @@ TEXT<TAB>CLASS, where CLASS names the pause that follows the line:
 The renderer inserts a silence of a fixed length per class, so pauses can be
 tuned without rendering again.
 """
-import hashlib
+import hashlib, re
 from pathlib import Path
 
-CLASSES = ("heading", "sentence", "quote", "clause", "comma", "word", "end")
+CLASSES = ("heading", "sentence", "paragraph", "quote", "clause", "comma", "word", "end")
 MID = ("quote", "clause", "comma", "word")          # line ends inside a sentence
+
+# A heading line of a reading text: the first line of a section (fathers_extract.py,
+# irenaeus_prepare.py, text_prepare.py write them). Every tool that names sections or
+# treats headings apart uses this.
+HEADING = re.compile(r"(?:(?:Book|Part|Chapter|Letter|Epistle|Homily|Sermon|Oration|Section|Fragment|Appendix) \d+"
+                     r"|Preface|Prologue|Epilogue|Introduction|Conclusion)\.")
+
+
+def heading(line):
+    """The section name if line is a heading ("Chapter 12." -> "Chapter 12"), else None."""
+    line = line.strip()
+    return line[:-1] if HEADING.fullmatch(line) else None
 
 
 def is_speech(path):

@@ -8,19 +8,27 @@ all sections must share it.
 
 By default the tags and chapter names are those of 1 Clement. For another book:
   --text TEXT   chapter names from the rendered text: a section whose first line
-                is a heading ("Chapter 12.") is named after it ("Chapter 12"); the
-                first section without one is "Title", later ones "Section N".
+                is a heading ("Chapter 12.", "Preface.": speechfile.HEADING) is named
+                after it ("Chapter 12"); the first section without one is "Title",
+                later ones "Section N".
+  --titles      with --text: the line after a "Chapter N." heading is the chapter's
+                title, and the chapter is named "Chapter 12: Its title".
   --tag K=V     a tag (title, artist, album, genre, ...); repeatable. Given at
                 least once, it replaces all of the 1 Clement tags.
 
-usage: .venv/bin/python -I tools/join.py WAVDIR OUT.wav META.txt [--text TEXT] [--tag K=V ...]
+usage: .venv/bin/python -I tools/join.py WAVDIR OUT.wav META.txt [--text TEXT [--titles]] [--tag K=V ...]
        (or .venv-mlx/bin/python; it only needs numpy and soundfile)
 """
 import re, sys
 from pathlib import Path
 import numpy as np, soundfile as sf
+sys.path.insert(0, str(Path(__file__).parent))
+import speechfile
 args = sys.argv[1:]
 text, tags = None, []
+titles = "--titles" in args
+if titles:
+    args.remove("--titles")
 while "--text" in args:
     k = args.index("--text"); text = args[k + 1]; del args[k:k + 2]
 while "--tag" in args:
@@ -33,9 +41,10 @@ if text:
     blocks = [b.strip() for b in Path(text).read_text().split("\n\n") if b.strip()]
     names = []
     for i, b in enumerate(blocks):
-        head = b.split("\n", 1)[0]
-        if "\n" in b and re.fullmatch(r"Chapter \d+\.", head):
-            names.append(head.rstrip("."))
+        head, *rest = b.split("\n")
+        if rest and speechfile.heading(head):
+            title = rest[0].rstrip(".") if titles and head.startswith("Chapter ") and len(rest) > 1 else ""
+            names.append(speechfile.heading(head) + (f": {title}" if title else ""))
         else:
             names.append("Title" if "Title" not in names else f"Section {i + 1}")
     if len(names) != len(files):

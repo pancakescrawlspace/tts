@@ -13,9 +13,10 @@ speech_assemble.py). With several pairs, a table at the end compares them.
 How:
 1. Word times: Parakeet (mlx-community/parakeet-tdt-0.6b-v3) transcribes each
    section in pieces of at most 30 s cut at pauses, with token timestamps; tokens
-   are joined into words. Cached in DIR/asr_parakeet_words/NNN.json. The recognised
-   words are aligned with the text's words (difflib); a boundary between two words
-   is measured only when both were recognised.
+   are joined into words. Cached in DIR/asr_parakeet_words/NNN.json, with NNN.src
+   holding a fingerprint of the audio (a section whose audio changed is transcribed
+   again). The recognised words are aligned with the text's words (difflib); a
+   boundary between two words is measured only when both were recognised.
 2. Pauses: runs of 10 ms frames more than 40 dB below the section's loudest frame,
    at least 0.1 s long (shorter gaps are stop consonants and joins between words).
    Each run is given to the boundary after the last recognised word that starts before
@@ -40,7 +41,7 @@ words. Per-boundary data: DIR/pauses.json.
 
 usage: .venv-mlx/bin/python tools/pause_check.py MARKED TEXT DIR [TEXT DIR ...] [--cpu] [--list 12]
 """
-import bisect, difflib, json, re, sys, warnings
+import bisect, difflib, hashlib, json, re, sys, warnings
 from pathlib import Path
 
 warnings.filterwarnings("ignore")
@@ -96,7 +97,7 @@ def layout(path):
     for block in [b.strip() for b in text.split("\n\n") if b.strip()]:
         ws = []
         for line in block.split("\n"):                 # as pilot_render.py: line by line,
-            heading = re.fullmatch(r"Chapter \d+\.", line.strip()) is not None
+            heading = speechfile.heading(line) is not None
             for c in chunks(line):                     # VoxCPM2 lines in chunks
                 lw = line_words(c)
                 ws += [(n, s, m, k == len(lw) - 1, heading and k == len(lw) - 1)
@@ -106,9 +107,13 @@ def layout(path):
 
 
 def quote_flags(path):
-    """Per section: [(norm, starts_quotation, ends_quotation)] from the « » marks."""
+    """Per section: [(norm, starts_quotation, ends_quotation)] from the « » marks, or
+    from “ ” in a text that has no « » (as printed, e.g. the Ante-Nicene Fathers)."""
     out = []
-    for block in Path(path).read_text(encoding="utf-8").strip().split("\n\n"):
+    text = Path(path).read_text(encoding="utf-8")
+    if "«" not in text:
+        text = text.replace("“", "«").replace("”", "»")
+    for block in text.strip().split("\n\n"):
         ms = [m for m in WORD.finditer(block) if norm(m.group())]
         out.append([(norm(m.group()), "«" in block[ms[k - 1].end() if k else 0:m.start()],
                      "»" in block[m.end():ms[k + 1].start() if k + 1 < len(ms) else len(block)])
@@ -228,9 +233,12 @@ for text_path, d in runs_in:
         dur += len(a) / sr
         words_total += len(ws)
         cache = d / "asr_parakeet_words" / f"{i:03d}.json"
-        if not cache.exists():
+        src = cache.with_suffix(".src")                      # fingerprint of the audio it was made from
+        sig = hashlib.sha1(np.ascontiguousarray(a).tobytes()).hexdigest()[:16]
+        if not (cache.exists() and src.exists() and src.read_text().strip() == sig):
             cache.parent.mkdir(exist_ok=True)
             cache.write_text(json.dumps(asr_words(a, sr)))
+            src.write_text(sig + "\n")
         heard = json.loads(cache.read_text())
         t_of = align([w[0] for w in ws], [norm(h[0]) for h in heard])
         q_of = align([w[0] for w in ws], [q[0] for q in qs])
