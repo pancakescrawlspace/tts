@@ -537,3 +537,107 @@ and the fewest model calls (608 lines plus 100 headings for the book). At 500 ch
 keep their intonation. The pace, 133 wpm overall with the slowed British elder, is on the
 130 wpm target, so the pauses aren't stretched. The gaps can still be changed by ear: that is
 a re-assembly in seconds, without the GPU.
+
+### The books: `tools/irenaeus_book.sh`
+
+```bash
+python3 -I tools/speech_prep.py out/irenaeus/irenaeus.marked.txt out/irenaeus/irenaeus.speech500.txt \
+  --rules tools/irenaeus_speech_rules.tsv --limit 500
+tools/irenaeus_book.sh british_elder_slow render finish check
+tools/irenaeus_book.sh dyer render finish check
+```
+
+`irenaeus.speech500.txt`: 101 sections, 708 lines (100 headings, 441 sentence ends, 55
+quotation ends, 11 clause cuts, 101 section ends), line length median 142, max 500
+characters; SHA-256 `ff3691d7b0693d7ed6f55d0cd2734377b67a72941ba323f2f058bb02091f8629`.
+`speech_render.py` now prints one line per model call (it printed every 20th), so a stuck
+call shows. The British elder's cache starts with the test's lines (hard links): 69 of the
+708 were already rendered.
+
+Started 17:40, all six steps chained (log `out/irenaeus/book.log`), each render limited to 3
+hours.
+
+**Results so far:** the British elder book is done (render 17:40 to 18:45, 1.97x realtime):
+`out/irenaeus_british_elder_voxcpm2_slow.m4b` and `.mp3`, 2:29:40, 101 chapter marks, tags
+and comment as planned. **The Dyer render was put on hold at 18:49 at the user's request**
+(Against Heresies first): stopped after 28 of 708 lines, which stay cached; `tools/irenaeus_book.sh
+dyer render finish check` resumes it. The checks of the British elder book (`check`) haven't run yet.
+
+**Checks of the British elder book** (`tools/irenaeus_book.sh british_elder_slow check`, 20:01 to
+20:07): WER 0.38%, no run of 3+ wrong words, 130 wpm, similarity to the unslowed voice 0.834,
+self-similarity 0.915 (lowest 0.788), loudness SD 0.29 dB, nothing clipped. 2 of 66 line openings
+misheard (s40 "for that he is", s61 "that is glory for"). Pauses: 8 sentence or quotation ends
+under 0.15 s, all but one quotation ends inside a line (not cut: one side under 40 characters);
+606 pauses of 0.25 s or more with no punctuation, 54 silences inside words. Reports:
+`out/irenaeus/british_elder_slow/check.txt` and `pauses.txt`.
+
+## 10. Cut-off line endings (found by the user, 2026-12-14)
+
+The user heard a glitch at 6:07 of the British elder book: "a true comprehension of the things
+that (inaudible syllable)". It is Chapter 3, line `1ae4ce08…`, rendered whole by VoxCPM2: its
+last word "are" runs about 0.3 s at full loudness and then breaks off within 100 ms, with 0.11 s
+of digital zeros after it. Nothing in the assembly cut it: VoxCPM2 ends a line when its stop
+predictor says so (`mlx_audio` voxcpm2.py, `stop_head`; the 2,000-step limit is far away), and
+here it said so in the middle of the word. The checks missed it: both recognisers still wrote
+"are" (Whisper "are holy"), and one clipped word is below the 3-word run that pilot_check reports.
+
+What gives it away is the level at the very end: the loudest 5 ms frame of the last 20 ms of
+sound. In most lines a word that ends has faded to below -35 dB of the line's loudest frame by
+then; this line was at -25 dB. 30 of the Demonstration's 777 cached lines and 36 of the 1,199
+Against Heresies lines rendered by then were above -30 dB.
+
+`speech_render.py` now measures every line, new or cached: above `--end-db` (-30) it renders the
+line again with the next seeds (+1, +2; `--retries 2`; the seed is otherwise fixed by the key, so a
+plain re-render would repeat the cut) and keeps the version that ends most quietly. A replaced
+version goes to `CACHE/replaced/`, and `CACHE/KEY.end.json` records the tries. The reported line:
+-25 dB (original), -23 dB (seed +1: cut again), -33 dB (seed +2: "are" fades over 0.4 s); kept
+seed +2. The other 22 of the book's 23 loud lines mostly ended at -40 to -66 dB at the first
+retry. The book is finished and checked again from 22:59 (chain in tmux, `docs/against-heresies.md`).
+
+The new M4B and MP3 were built at 23:03. The check that followed reused the transcripts of the old
+audio (the check tools cached them per section number; fixed 2026-12-15, see
+`docs/against-heresies.md`), so its numbers are those of the earlier check: it runs again after
+the reboot of 2026-12-15, as the first step of `chain_books.sh`.
+The recheck (2026-12-15 01:42, fresh transcripts): WER 0.40%, no runs of 3+ wrong words, 2 of
+66 line openings misheard, 8 sentence or quotation ends under 0.15 s, 610 pauses without
+punctuation, 59 silences inside words: about as before the 23 lines were rendered again.
+
+## 11. An unslowed version (2026-12-15)
+
+**Request:** "Can you create another version of the Apostolic Preaching book, but with a less
+slowed-down voice?" Offered (estimates from the 1 Clement tempo tests, `docs/1clement-slower-pace.md`,
+where the model followed the reference's tempo almost one-for-one): reference at 0.90 (~142 wpm),
+0.85 (~136 wpm), unslowed (~155 wpm), or samples first. **Chosen: unslowed.**
+
+- `tools/irenaeus_book.sh` has a third voice, `british_elder`: the same British elder, with the
+  reference not slowed (`out/1clement_british_elder/ref.wav`, 144 wpm, and its transcript, the same
+  as the slowed one's). Same speech text (`irenaeus.speech500.txt`) and the same pauses between
+  lines; the loud-end retries are now part of every render. All 708 lines are new (the cache key
+  covers the reference). Output: `out/irenaeus_british_elder_voxcpm2.m4b` and `.mp3`, beside the
+  slowed `out/irenaeus_british_elder_voxcpm2_slow.*`.
+- Job: `out/irenaeus/british_elder/job.sh` (render 2.5 h limit, finish 30 min, check 45 min; stops
+  at the first failed step, so no book is built from a partial render), in tmux session
+  `irenaeus-unslowed`, log `out/irenaeus/british_elder/job.log`, health every 5 minutes in
+  `health.log`. Started 14:24:56 at nice 0 (tmux server's parent PID 1); first line rendered at
+  once, 1.6x realtime while warming up.
+
+**Results (finished 15:37, every step exit 0).** Render 14:24 to 15:30 (1.91x realtime), 19 lines
+retried for a loud end; one still loud, `4828780e`, which ends mid-sentence at the 500-character
+limit ("...with his span the heaven", Ch. 45, 1:00:52), where a loud end is expected.
+
+| | slowed (recheck) | unslowed |
+|---|---|---|
+| length, min | 148.1 | 124.7 |
+| words per minute | 130 | 155 |
+| WER | 0.40 % | 0.40 % |
+| runs of 3+ wrong words | 0 | 2 (neither real, below) |
+| line openings misheard | 2 of 66 | 2 of 66 (the same two) |
+| similarity to the reference, mean | 0.834 | 0.838 |
+| sentence/quotation ends < 0.15 s | 8 | 10 |
+| pauses >= 0.25 s without punctuation | 610 | 183 |
+
+The pace is the predicted 155 wpm. The fall in pauses without punctuation is at least partly the
+fixed 0.25 s threshold: a slowed voice stretches its short pauses past it. The two runs: "forasmuch"
+written "for as much"; and in Ch. 2 Parakeet wrote "Or what profit is the word of the beach? can
+purity of the flesh bring". Transcribed by itself, that line comes out word for word, at a normal
+length (6.1 s, 158 wpm): the extra words are Parakeet's, made up in the longer piece, not the voice's.
