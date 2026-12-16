@@ -1,0 +1,23 @@
+# Speech rules for Against Heresies (speech_prep.py --rules ... --prefix "Book N, "): section, old, new, reason.
+# Applied to the reading text before the general rules (so with “ ” quotes and [ ] brackets as printed).
+Book 1, Chapter 9	”—Od., x. 76.	” Odyssey, book 10, line 76.	Homer reference spoken in full
+Book 1, Chapter 9	”—Od., xxi. 26.	” Odyssey, book 21, line 26.	Homer reference spoken in full
+Book 1, Chapter 9	”—Il., xix. 123.	” Iliad, book 19, line 123.	Homer reference spoken in full
+Book 1, Chapter 9	”—Il., viii. 368.	” Iliad, book 8, line 368.	Homer reference spoken in full
+Book 1, Chapter 9	”—Od., vi. 130.	” Odyssey, book 6, line 130.	Homer reference spoken in full
+Book 1, Chapter 9	”—Il., xxiv. 327.	” Iliad, book 24, line 327.	Homer reference spoken in full
+Book 1, Chapter 9	”—Od., xi. 38.	” Odyssey, book 11, line 38.	Homer reference spoken in full
+Book 1, Chapter 9	”—Il., xxiv. 328.	” Iliad, book 24, line 328.	Homer reference spoken in full
+Book 1, Chapter 9	”—Od., xi. 626.	” Odyssey, book 11, line 626.	Homer reference spoken in full
+Book 1, Chapter 9	”—Il., ii. 409.	” Iliad, book 2, line 409.	Homer reference spoken in full
+Book 1, Chapter 3	His name [Ἰησοῦς], namely	His name [Yesous], namely	Greek, spelled for the voice ("Iesous" came out as "Isis")
+Book 1, Chapter 15	viz., Jesus [Ἰησοῦς], consists	viz., Jesus, Yesous, consists	Greek, spelled for the voice ("Iesous" came out as "Thishius")
+Book 1, Chapter 14	For Jesus (Ἰησοῦς) is	For Jesus (Yesous) is	Greek, spelled for the voice ("Iesous" came out as "Isissis")
+Book 1, Chapter 15	Son (υἱὸς Χρειστός) comprises	Son (Huios Chreistos) comprises	Greek transliterated: the letters are the point
+Book 1, Chapter 15	the name Son, (υἰός) contains	the name Son (Huios) contains	Greek transliterated: the letters are the point
+Book 2, Chapter 21	language), Αἱμυλίους τε λόγους καὶ ἐπίκλοπον ἦθος αὐτοὺς Κάτθετο (or to express this in the English language), “implanted	language), “implanted	Greek verse dropped, and with it the note that its English follows
+Book 2, Chapter 22	error:— Οἱ δὲ θεοὶ πὰρ Ζηνὶ καθήμενοι ἠγορόωντο Χρυσέῳ ἐν δαπέδῳ: which we may thus render into English:— “The gods	error:— “The gods	Greek verse dropped, and with it the note that its English follows
+Book 5, Chapter 30	(ΤΕΙΤΑΝ, the first syllable being written with the two Greek vowels ε and ι)	(the first syllable being written with the two Greek vowels epsilon and iota)	Greek letters named
+Book 3, Chapter 7	(2 Cor. iv. 4)	(Second Corinthians, chapter 4, verse 4)	Bible reference spoken in full
+Book 3, Chapter 8	(Matt. vi. 24)	(Matthew, chapter 6, verse 24)	Bible reference spoken in full
+Book 3, Chapter 21	Isaiah vii. 14	Isaiah, chapter 7, verse 14	Bible reference spoken in full

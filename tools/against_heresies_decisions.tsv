@@ -1,0 +1,27 @@
+# Against Heresies: differences between Wikisource (A) and New Advent (B) that the OCR of the
+# two ANF vol. 1 scans didn't settle (text_compare.py --decisions ... --prefix "Book N, ").
+# Columns, tab-separated: section, A's reading as in the table ("–": none), A / B / text to use.
+# Each was checked in the OCR of both scans (1913 antenicenefather01robe, 1926 ..._i8g9).
+#
+# Print: "…besides me there is no one." Such are the falsehoods which these people invent. (end of the chapter; Wikisource lost it)
+Book 1, Chapter 29	–	B
+# New Advent's footnote mark "him2"
+Book 2, Preface	him	A
+# New Advent's "roosters"; the print has "cocks"
+Book 2, Chapter 12	cocks	A
+# Print: "as, for example (in English), The Lord of Powers" (OCR: "Enghsh^", "English ?")
+Book 2, Chapter 35	in english	A
+# Print: "on account of its preeminent authority, that is, the faithful every[where] …"; New Advent puts the Latin in its place
+Book 3, Chapter 3	that is the faithful everywhere inasmuch as the apostolical tradition has been preserved continuously by those faithful men who exist everywhere	A
+# Archaic forms kept as printed (New Advent modernizes): begat, is come, was come, thyself
+Book 3, Chapter 12	begat	A
+Book 4, Chapter 27	is	A
+Book 5, Chapter 14	thyself	A
+Book 5, Chapter 21	was	A
+# Both transcriptions have the reference in the text, in different forms; Wikisource's is the printed form
+Book 3, Chapter 21	isa vii 14	A
+# Same words, written differently (pronounced the same)
+Book 4, Chapter 8	sabbathday	A
+Book 4, Chapter 21	symbolical	A
+Book 4, Chapter 41	gomorrah	A
+Book 5, Chapter 27	gomorrah	A

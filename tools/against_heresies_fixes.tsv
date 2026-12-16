@@ -1,0 +1,124 @@
+# Against Heresies: corrections to the merged transcription (text_prepare.py FIXES --prefix "Book N, ").
+# Columns, tab-separated: section, exact text, replacement, reason. Found with ocr_check.py: places where
+# Wikisource and New Advent agree, but both ANF scans (1913, 1926 reprints) read otherwise. Each was read in
+# the OCR of both scans. Not changed: printer's errors that both scans show ("brethen", "multitute",
+# "opened not the month"): the scans are reprints from the same plates, and the intended word is plain.
+Book 1, Chapter 27	most dearly confessing	most clearly confessing	both scans: clearly
+Book 2, Chapter 1	conceive of other Pleroma,	conceive of other Pleromata,	both scans: Pleromata
+Book 2, Chapter 12	fails to pieces	falls to pieces	both scans: falls
+Book 2, Chapter 13	Logos was I produced	Logos was produced	the I is a footnote mark; both scans have no word there
+Book 2, Chapter 14	Saviour spoke falsely	Saviour spake falsely	both scans: spake
+Book 2, Chapter 18	or recur any danger	or incur any danger	both scans: incur
+Book 2, Chapter 31	Simon, and Meander,	Simon, and Menander,	both scans: Menander
+Book 2, Chapter 35	Elōeim and Eleōuth	Elōeim and Elōeuth	both scans: Eloeuth (the transcriptions have Eleōuth)
+Book 3, Chapter 10	He swore to our father	He sware to our father	both scans: sware
+Book 3, Chapter 12	such a tenor with regard	such a terror with regard	both scans: terror
+Book 3, Chapter 16	should he born	should be born	both scans: be
+Book 3, Chapter 16	which I spoke unto you	which I spake unto you	both scans: spake
+Book 3, Chapter 18	If thou shall confess	If thou shalt confess	both scans: shalt
+Book 3, Chapter 18	thou shall be saved	thou shalt be saved	both scans: shalt
+Book 3, Chapter 21	prophecy in Isa. vii. 14	prophecy in Isaiah vii. 14	chapter title; both scans: Isaiah
+Book 4, Chapter 31	Sodore, no longer	Sodom, no longer	both scans: Sodom
+Book 4, Chapter 33	really be partaken of salvation	really be partakers of salvation	both scans: partakers
+Book 4, Chapter 36	because of man’s disobedience	because of men’s disobedience	both scans: men's
+Book 4, Chapter 36	thou shall speak	thou shalt speak	both scans: shalt
+Book 5, Chapter 16	shall thou eat	shalt thou eat	both scans: shalt
+Book 5, Chapter 22	Him shall thou adore	Him shalt thou adore	both scans: shalt
+Book 5, Chapter 22	Him alone shall thou serve	Him alone shalt thou serve	both scans: shalt
+Book 5, Chapter 22	when He says, “Thou shall not tempt	when He says, “Thou shalt not tempt	both scans: shalt
+Book 5, Chapter 22	[this saying], “Thou shall not tempt	[this saying], “Thou shalt not tempt	both scans: shalt
+Book 5, Chapter 33	and thou shall be blessed	and thou shalt be blessed	both scans: shalt
+Book 5, Chapter 33	[rewards] in this word,	[rewards] in this world,	both scans: world
+Book 5, Chapter 34	And thou shall be confident	And thou shalt be confident	both scans: shalt
+#
+# Punctuation (punct_check.py): sentence-level changes, each read in the OCR at the place itself.
+Book 1, Chapter 14	came forward and said:—Thou	came forward and said, Thou	both scans: said, “Thou
+Book 3, Chapter 12	we must be saved:” Thus	we must be saved.” Thus	OCR: saved.” Thus
+Book 5, Chapter 16	image man was created, Wherefore	image man was created. Wherefore	both scans: created. Wherefore
+#
+# Punctuation: commas, semicolons and colons where both scans have the place and agree (generated from
+# punct_check.py's report; the text's three words around the place occur once, 6 of 8 words around it match).
+Book 1, Chapter 4	hers was not like that	hers was not, like that	both scans: ∅ → ,
+Book 1, Chapter 4	in part salt; such as	in part salt, such as	both scans: ; → ,
+Book 1, Chapter 9	primary Tetrad first as being	primary Tetrad first, as being	both scans: ∅ → ,
+Book 1, Chapter 9	them, most venerable and would	them, most venerable, and would	both scans: ∅ → ,
+Book 1, Chapter 10	say but little diminish it	say but little, diminish it	both scans: ∅ → ,
+Book 1, Chapter 14	the entire name; out of	the entire name, out of	both scans: ; → ,
+Book 1, Chapter 14	character He descended and was	character He descended, and was	both scans: ∅ → ,
+Book 1, Chapter 16	everywhere. They maintain for instance	everywhere. They maintain, for instance	both scans: ∅ → ,
+Book 1, Chapter 21	dominion, and truth which Jesus	dominion, and truth, which Jesus	both scans: ∅ → ,
+Book 1, Chapter 22	to that effect “By the	to that effect: “By the	both scans: ∅ → :
+Book 1, Chapter 24	moreover, practise magic; and use	moreover, practise magic, and use	both scans: ; → ,
+Book 1, Chapter 29	to the uttermost and looked	to the uttermost, and looked	both scans: ∅ → ,
+Book 1, Chapter 30	Joel, and Zechariah to Sabaoth	Joel, and Zechariah, to Sabaoth	both scans: ∅ → ,
+Book 2, Chapter 8	pass away; while; if they	pass away; while, if they	both scans: ; → ,
+Book 2, Chapter 10	manifest, and consistent and clear	manifest, and consistent, and clear	both scans: ∅ → ,
+Book 2, Chapter 16	minds on high, nor understand	minds on high nor understand	both scans: , → ∅
+Book 2, Chapter 16	which are above, because we	which are above because we	both scans: , → ∅
+Book 2, Chapter 20	the other case the Æon	the other case, the Æon	both scans: ∅ → ,
+Book 2, Chapter 21	way indicate Pandora and these	way indicate Pandora; and these	both scans: ∅ → ;
+Book 2, Chapter 22	Tiberias, He there seeing a	Tiberias, He there, seeing a	both scans: ∅ → ,
+Book 2, Chapter 22	it is written “He came	it is written, “He came	both scans: ∅ → ,
+Book 2, Chapter 24	through five ages first infancy	through five ages: first infancy	both scans: ∅ → :
+Book 2, Chapter 28	as our rule and the	as our rule, and the	both scans: ∅ → ,
+Book 2, Chapter 30	foolish men, and, by descending	foolish men, and by descending	both scans: , → ∅
+Book 3, Preface	the third book I shall	the third book, I shall	both scans: ∅ → ,
+Book 3, Preface	Call to mind then, the	Call to mind, then, the	both scans: ∅ → ,
+Book 3, Chapter 1	anything on record until they	anything on record, until they	both scans: ∅ → ,
+Book 3, Chapter 1	and one Christ the Son	and one Christ, the Son	both scans: ∅ → ,
+Book 3, Chapter 5	does Himself declare saying, “They	does Himself declare, saying, “They	both scans: ∅ → ,
+Book 3, Chapter 9	But Matthew says that the	But Matthew says, that the	both scans: ∅ → ,
+Book 3, Chapter 9	the east, exclaimed “For we	the east, exclaimed, “For we	both scans: ∅ → ,
+Book 3, Chapter 9	that was worshipped; myrrh, because	that was worshipped: myrrh, because	both scans: ; → :
+Book 3, Chapter 14	He was baptized, and that	He was baptized and that	both scans: , → ∅
+Book 3, Chapter 14	your consolation;” and “Woe unto	your consolation;” and, “Woe unto	both scans: ∅ → ,
+Book 3, Chapter 19	state of death having been	state of death; having been	both scans: ∅ → ;
+Book 3, Chapter 20	will save them because He	will save them, because He	both scans: ∅ → ,
+Book 3, Chapter 20	from Mount Effrem which is	from Mount Effrem, which is	both scans: ∅ → ,
+Book 3, Chapter 21	the protoplast himself Adam, had	the protoplast himself, Adam, had	both scans: ∅ → ,
+Book 3, Chapter 23	that old serpent” and subject	that old serpent,” and subject	both scans: ∅ → ,
+Book 3, Chapter 23	had been conquered so that	had been conquered, so that	both scans: ∅ → ,
+Book 3, Chapter 25	for this reason certain of	for this reason, certain of	both scans: ∅ → ,
+Book 3, Chapter 25	inventing such things for they	inventing such things; for they	both scans: ∅ → ;
+Book 4, Preface	the first book in which	the first book, in which	both scans: ∅ → ,
+Book 4, Chapter 2	tarried among them, two days	tarried among them two days	both scans: , → ∅
+Book 4, Chapter 3	to an end because the	to an end, because the	both scans: ∅ → ,
+Book 4, Chapter 6	Him who declared “No man	Him who declared, “No man	both scans: ∅ → ,
+Book 4, Chapter 7	and the life and no	and the life: and no	both scans: ∅ → :
+Book 4, Chapter 9	to the disciples “Therefore every	to the disciples: “Therefore every	both scans: ∅ → :
+Book 4, Chapter 10	ark]; at another; inquiring after	ark]; at another, inquiring after	both scans: ; → ,
+Book 4, Chapter 14	him.” Inasmuch as then, “wheresoever	him.” Inasmuch as, then, “wheresoever	both scans: ∅ → ,
+Book 4, Chapter 17	with your sacrifices and eat	with your sacrifices, and eat	both scans: ∅ → ,
+Book 4, Chapter 17	unto your fathers nor commanded	unto your fathers, nor commanded	both scans: ∅ → ,
+Book 4, Chapter 20	yet was present proclaiming also	yet was present; proclaiming also	both scans: ∅ → ;
+Book 4, Chapter 23	patriarchs and prophets by pointing	patriarchs and prophets, by pointing	both scans: ∅ → ,
+Book 4, Chapter 24	those apostles, therefore who engaged	those apostles, therefore, who engaged	both scans: ∅ → ,
+Book 4, Chapter 25	the scarlet token which was	the scarlet token, which was	both scans: ∅ → ,
+Book 4, Chapter 26	own lusts, and, do not	own lusts, and do not	both scans: , → ∅
+Book 4, Chapter 26	thou oppressed us neither hast	thou oppressed us, neither hast	both scans: ∅ → ,
+Book 4, Chapter 27	said, “Will God whom the	said, “Will God, whom the	both scans: ∅ → ,
+Book 4, Chapter 28	to His judgment; and all	to His judgment, and all	both scans: ; → ,
+Book 4, Chapter 28	who believe not neither are	who believe not, neither are	both scans: ∅ → ,
+Book 4, Chapter 28	have been saved and received	have been saved, and received	both scans: ∅ → ,
+Book 4, Chapter 29	this people gross and make	this people gross, and make	both scans: ∅ → ,
+Book 4, Chapter 29	of the eyes cannot behold	of the eyes, cannot behold	both scans: ∅ → ,
+Book 4, Chapter 30	of our substance which we	of our substance, which we	both scans: ∅ → ,
+Book 4, Chapter 30	I was naked and ye	I was naked, and ye	both scans: ∅ → ,
+Book 4, Chapter 33	It appears], then that their	It appears], then, that their	both scans: ∅ → ,
+Book 4, Chapter 33	dust of death with all	dust of death, with all	both scans: ∅ → ,
+Book 4, Chapter 37	has eternal life while he	has eternal life; while he	both scans: ∅ → ;
+Book 4, Chapter 38	cause our Lord in these	cause our Lord, in these	both scans: ∅ → ,
+Book 4, Chapter 39	human nature. If then, thou	human nature. If, then, thou	both scans: ∅ → ,
+Book 4, Chapter 39	not obtain it is the	not obtain it, is the	both scans: ∅ → ,
+Book 5, Chapter 5	the Scripture declares “And God	the Scripture declares: “And God	both scans: ∅ → :
+Book 5, Chapter 5	up the dead; to have	up the dead, to have	both scans: ; → ,
+Book 5, Chapter 8	you.” This, however does not	you.” This, however, does not	both scans: ∅ → ,
+Book 5, Chapter 11	manifest, which are adulteries, fornications	manifest, which are: adulteries, fornications	both scans: ∅ → :
+Book 5, Chapter 11	witchcrafts, hatreds, contentions jealousies, wraths	witchcrafts, hatreds, contentions, jealousies, wraths	both scans: ∅ → ,
+Book 5, Chapter 12	affection, evil concupiscence; and covetousness	affection, evil concupiscence, and covetousness	both scans: ; → ,
+Book 5, Chapter 15	that formation which, was after	that formation which was after	both scans: , → ∅
+Book 5, Chapter 17	the evangelist] says “The people	the evangelist] says: “The people	both scans: ∅ → :
+Book 5, Chapter 29	man. Those nations however, who	man. Those nations, however, who	both scans: ∅ → ,
+Book 5, Chapter 29	when they overcome they are	when they overcome, they are	both scans: ∅ → ,
+Book 5, Chapter 28	thousand year. 4. And therefore	thousand year. And therefore	a paragraph number left in the text by both transcriptions
+Book 2, Chapter 19	figure of a man. and not	figure of a man, and not	both scans: man, and
